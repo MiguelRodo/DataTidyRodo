@@ -10,3 +10,10 @@ See the package catalogue for links to the original versions.
 DataTidy23RodoHonsMult at its 2024 branch did not specify a licence.
 No additional rights to third-party material are granted by this collection.
 Check the original sources before redistributing data.
+
+The additional course datasets are attributed individually in the R help
+and catalogue. The archive paths identify the data sources, some of which
+require access to the original course repository. The dataset files here
+are self-contained. No blanket licence is asserted for these sources.
+The cement data were transcribed from the STA2005S teaching file based
+on Woods, Steinour and Starke (1932).

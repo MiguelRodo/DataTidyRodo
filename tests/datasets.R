@@ -15,7 +15,8 @@ for (i in seq_len(nrow(catalogue))) {
               nrow(loaded[[name]]) == entry$rows,
               ncol(loaded[[name]]) == entry$columns,
               identical(loaded[[name]], getExportedValue("DataTidyRodo", name)))
-    if (nzchar(sources)) {
+    if (nzchar(sources) && grepl("^data/.*[.]rda$",entry$path) &&
+        !grepl("DataTidy24STA5069Z$", entry$source)) {
         file <- file.path(sources, basename(entry$source), entry$path)
         original <- new.env(parent = emptyenv())
         stopifnot(identical(load(file, envir = original), name),

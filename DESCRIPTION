@@ -1,6 +1,6 @@
 Package: DataTidyRodo
 Title: Datasets for Statistical Analysis
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Miguel", "Rodo", email = "miguel.rodo@uct.ac.za", role = c("aut", "cre"))
 Description: Provides documented datasets for statistics teaching and analysis.
     Includes regression examples, multivariate measurements and a correlation
@@ -9,5 +9,6 @@ License: file LICENSE
 Encoding: UTF-8
 Depends: R (>= 3.5.0)
 LazyData: true
-URL: https://github.com/MiguelRodo/DataTidyRodo
+URL: https://github.com/MiguelRodo/DataTidyRodo,
+    https://miguelrodo.github.io/DataTidyRodo/
 BugReports: https://github.com/MiguelRodo/DataTidyRodo/issues
