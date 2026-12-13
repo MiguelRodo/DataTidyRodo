@@ -2,10 +2,19 @@ name: R Version and Release
 
 on:
   pull_request:
-    paths: [DESCRIPTION, .github/workflows/r-version-release.yml]
+    paths: &package-files
+      - DESCRIPTION
+      - NAMESPACE
+      - LICENSE
+      - R/**
+      - data/**
+      - inst/**
+      - man/**
+      - tests/**
+      - .github/workflows/r-*-release.yml
   push:
     branches: [main]
-    paths: [DESCRIPTION]
+    paths: *package-files
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
   # Manual runs retry the release of the DESCRIPTION version. To bump it, run
@@ -16,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: package-release-${{ github.ref }}
+  group: package-release-${{ github.event.pull_request.number || 'publish' }}
   cancel-in-progress: false
 
 jobs:
@@ -64,7 +73,7 @@ jobs:
           assets=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq \
             '.[] | select(.draft == false) | .tag_name as $tag | .assets[] | select(.state == "uploaded" and .size > 0) | ($tag + "/" + .name)')
           if grep -Fxq "v$version/DataTidyRodo_$version.tar.gz" <<< "$assets"; then exit 0; fi
-          # A backport must not move the floating latest tag backwards.
+          # Keep older versions from replacing the latest release.
           newest=$(git tag --list | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1 || true)
           if [[ -n "$newest" && "$(printf '%s\n' "$newest" "v$version" | sort -V | tail -1)" != "v$version" ]]; then
             echo "A newer version is already tagged ($newest)."
@@ -73,15 +82,13 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
-        if: github.event_name == 'pull_request' || steps.stable.outputs.version != ''
         with:
           use-public-rspm: true
       - name: Build and verify source package
-        if: github.event_name == 'pull_request' || steps.stable.outputs.version != ''
         run: |
           export VERSION
           VERSION=$(awk '$1 == "Version:" {print $2; exit}' DESCRIPTION)
-          mkdir -p package/data
+          mkdir package package/data
           cp -R DESCRIPTION NAMESPACE LICENSE man tests package/
           mkdir package/inst
           cp inst/datasets.csv package/inst/
@@ -96,7 +103,7 @@ jobs:
           installed <- data(package = pkg)$results[, "Item"]
           stopifnot(length(expected) > 0L, setequal(expected, installed))
           RS
-          for test in tests/*.R; do Rscript --vanilla "$test"; done
+          R CMD check --no-manual --no-vignettes "$archive"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.stable.outputs.version != ''
         with:
@@ -107,7 +114,7 @@ jobs:
           retention-days: 1
 
   release:
-    if: needs.build.outputs.version != ''
+    if: github.event_name != 'pull_request' && needs.build.outputs.version != ''
     needs: build
     runs-on: ubuntu-latest
     permissions:
