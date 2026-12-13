@@ -1,3 +1,5 @@
 ^docs$
 ^tools$
 ^\.github$
+^AGENTS\.md$
+^\.agents$
